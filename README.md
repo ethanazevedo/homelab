@@ -1,6 +1,6 @@
 # Home Lab & Network Infrastructure
 
-Documentation for my self-hosted home lab server, backup storage, and wireless mesh network. Built to gain hands-on experience with Linux administration, containerized services, remote access security, and home network optimization.
+Documentation for my self-hosted home lab server, backup storage, and wireless mesh network. Built to gain hands-on experience with Linux administration, ZFS storage redundancy, containerized services, remote access security, and home network optimization.
 
 ## Overview
 
@@ -14,15 +14,16 @@ Documentation for my self-hosted home lab server, backup storage, and wireless m
 ## TrueNAS SCALE Server
 
 ### Purpose
-Runs as a centralized local storage and service host so I can manage personal backups locally and self-host services instead of relying on third-party cloud platforms.
+Runs as a centralized local storage and service host so I can manage personal backups locally with redundancy and self-host services instead of relying on third-party cloud platforms.
 
-### Hardware
-- **CPU:** `[e.g., Intel Core i5-XXXX / Ryzen X]`
-- **RAM:** `[e.g., 16GB / 32GB]`
-- **Storage:** `[e.g., X TB HDDs configured in ZFS mirror / RAIDZ1]`
+### Hardware & Storage
+- **CPU:** Intel Xeon X3460 @ 2.80 GHz (4 cores / 8 threads, 8 MB L3 cache, VT-x virtualization enabled)
+- **RAM:** 16 GB (15 GiB usable)
+- **Storage Pool (`StoragePool`):** 3-drive ZFS **RAIDZ1** (`raidz1-0`) for single-drive fault tolerance (scrubbed with 0 errors)
+- **Boot Pool (`boot-pool`):** Dedicated boot drive (`sdd3`, scrubbed with 0 errors)
 
 ### Services Running
-- **Personal Backup Storage:** ZFS storage pools used for local device backups and file storage.
+- **Personal Backup Storage:** ZFS RAIDZ1 storage pool used for local device backups and file storage.
 - **Game Server (Docker):** Self-hosted Minecraft server deployed in Docker for friends, isolated from the host OS and storage pools.
 
 ---
@@ -44,7 +45,8 @@ Runs as a centralized local storage and service host so I can manage personal ba
 
 ## Troubleshooting & Lessons Learned
 
-- `[Optional — 1–2 bullets on a specific problem you hit, like fixing a Docker port binding issue or stabilizing a 5 GHz channel drop, and how you solved it.]`
+- **Game Server External Access & Storage Isolation:** When exposing the Docker-hosted Minecraft server for friends, avoided enabling the router's DMZ to protect personal backup storage pools; instead resolved connectivity by configuring targeted port forwarding (port 8080) and keeping all server administration behind Tailscale VPN.
+- **5 GHz Wi-Fi Stability:** Encountered intermittent channel drops on the ASUS AiMesh network; stabilized connections and improved throughput by tuning 5 GHz channel selection and 160 MHz channel bandwidth settings.
 
 ---
 
